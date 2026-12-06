@@ -69,3 +69,4 @@ pytest
 - Testing on other tickers (SPY, MSFT, TSLA)
 - More strategies (RSI)
 - Live paper trading with the Alpaca API
+
