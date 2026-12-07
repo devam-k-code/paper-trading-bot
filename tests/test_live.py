@@ -1,0 +1,26 @@
+import pandas as pd
+
+from tradebot import live
+
+
+def test_todays_signal_returns_last_crossover(monkeypatch):
+    prices = pd.Series(range(1, 61), dtype=float)  # steadily rising, 60 days
+    calls = []
+
+    def fake_get_prices(ticker, start, end, use_cache=True):
+        calls.append((ticker, use_cache))
+        return prices
+
+    monkeypatch.setattr(live, "get_prices", fake_get_prices)
+
+    signal = live.todays_signal("SPY")
+
+    assert signal == 1  # short MA (20) sits above long MA (50) on a rising series
+    assert calls == [("SPY", False)]
+
+
+def test_todays_signal_returns_zero_when_falling(monkeypatch):
+    prices = pd.Series(range(60, 0, -1), dtype=float)  # steadily falling
+    monkeypatch.setattr(live, "get_prices", lambda *args, **kwargs: prices)
+
+    assert live.todays_signal("SPY") == 0
