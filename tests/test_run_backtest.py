@@ -7,6 +7,7 @@ def test_parse_args_defaults():
     assert args.ticker == "AAPL"
     assert args.start == "2020-01-01"
     assert args.end == "2026-01-01"
+    assert args.cost == 0.0
 
 
 def test_parse_args_overrides():
@@ -17,3 +18,9 @@ def test_parse_args_overrides():
     assert args.ticker == "MSFT"
     assert args.start == "2021-01-01"
     assert args.end == "2024-06-30"
+
+
+def test_parse_args_cost_override():
+    args = run_backtest.parse_args(["--cost", "0.001"])
+
+    assert args.cost == 0.001

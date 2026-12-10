@@ -13,6 +13,7 @@ def parse_args(argv=None):
     parser.add_argument("--ticker", default="AAPL")
     parser.add_argument("--start", default="2020-01-01")
     parser.add_argument("--end", default="2026-01-01")
+    parser.add_argument("--cost", type=float, default=0.0)
     return parser.parse_args(argv)
 
 
@@ -21,9 +22,9 @@ def main(argv=None):
 
     prices = get_prices(args.ticker, args.start, args.end)
     signals = moving_average_signals(prices, 20, 50)
-    equity = backtest(prices, signals)
+    equity = backtest(prices, signals, cost=args.cost)
     momentum = momentum_signals(prices, 60)
-    momentum_equity = backtest(prices, momentum)
+    momentum_equity = backtest(prices, momentum, cost=args.cost)
 
     buy_hold = prices / prices.iloc[0]
 
