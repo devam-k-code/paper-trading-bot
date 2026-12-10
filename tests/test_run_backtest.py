@@ -24,3 +24,15 @@ def test_parse_args_cost_override():
     args = run_backtest.parse_args(["--cost", "0.001"])
 
     assert args.cost == 0.001
+
+
+def test_parse_args_out_defaults():
+    args = run_backtest.parse_args([])
+
+    assert args.out == "backtest.png"
+
+
+def test_parse_args_out_override():
+    args = run_backtest.parse_args(["--out", "results/aapl.png"])
+
+    assert args.out == "results/aapl.png"

@@ -14,6 +14,7 @@ def parse_args(argv=None):
     parser.add_argument("--start", default="2020-01-01")
     parser.add_argument("--end", default="2026-01-01")
     parser.add_argument("--cost", type=float, default=0.0)
+    parser.add_argument("--out", default="backtest.png")
     return parser.parse_args(argv)
 
 
@@ -38,7 +39,7 @@ def main(argv=None):
     plt.legend()
     plt.title(f"{args.ticker} {args.start} to {args.end}: growth of $1")
     plt.ylabel("Value of $1")
-    plt.savefig("backtest.png")
+    plt.savefig(args.out)
 
 
 if __name__ == "__main__":
