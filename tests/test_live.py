@@ -24,3 +24,18 @@ def test_todays_signal_returns_zero_when_falling(monkeypatch):
     monkeypatch.setattr(live, "get_prices", lambda *args, **kwargs: prices)
 
     assert live.todays_signal("SPY") == 0
+
+
+def test_main_prints_todays_signal_for_ticker(monkeypatch, capsys):
+    calls = []
+
+    def fake_todays_signal(ticker):
+        calls.append(ticker)
+        return 1
+
+    monkeypatch.setattr(live, "todays_signal", fake_todays_signal)
+
+    live.main(["--ticker", "SPY"])
+
+    assert calls == ["SPY"]
+    assert capsys.readouterr().out == "1\n"
