@@ -1,4 +1,5 @@
 import argparse
+from datetime import date
 
 import matplotlib.pyplot as plt
 
@@ -15,7 +16,10 @@ def parse_args(argv=None):
     parser.add_argument("--end", default="2026-01-01")
     parser.add_argument("--cost", type=float, default=0.0)
     parser.add_argument("--out", default="backtest.png")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if date.fromisoformat(args.start) >= date.fromisoformat(args.end):
+        parser.error("--start must be before --end")
+    return args
 
 
 def main(argv=None):

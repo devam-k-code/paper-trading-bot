@@ -1,4 +1,18 @@
+import pytest
+
 import run_backtest
+
+
+def test_parse_args_rejects_start_after_end(capsys):
+    with pytest.raises(SystemExit):
+        run_backtest.parse_args(["--start", "2025-01-01", "--end", "2024-01-01"])
+
+    assert "--start must be before --end" in capsys.readouterr().err
+
+
+def test_parse_args_rejects_start_equal_to_end():
+    with pytest.raises(SystemExit):
+        run_backtest.parse_args(["--start", "2024-01-01", "--end", "2024-01-01"])
 
 
 def test_parse_args_defaults():
