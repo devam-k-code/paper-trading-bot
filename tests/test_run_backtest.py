@@ -15,6 +15,11 @@ def test_parse_args_rejects_start_equal_to_end():
         run_backtest.parse_args(["--start", "2024-01-01", "--end", "2024-01-01"])
 
 
+def test_parse_args_rejects_negative_cost():
+    with pytest.raises(SystemExit):
+        run_backtest.parse_args(["--cost", "-0.001"])
+
+
 def test_parse_args_defaults():
     args = run_backtest.parse_args([])
 

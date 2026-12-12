@@ -19,6 +19,8 @@ def parse_args(argv=None):
     args = parser.parse_args(argv)
     if date.fromisoformat(args.start) >= date.fromisoformat(args.end):
         parser.error("--start must be before --end")
+    if args.cost < 0:
+        parser.error("--cost must not be negative")
     return args
 
 
