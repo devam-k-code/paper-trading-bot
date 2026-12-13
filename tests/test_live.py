@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from tradebot import live
 
@@ -24,6 +25,13 @@ def test_todays_signal_returns_zero_when_falling(monkeypatch):
     monkeypatch.setattr(live, "get_prices", lambda *args, **kwargs: prices)
 
     assert live.todays_signal("SPY") == 0
+
+
+def test_todays_signal_raises_on_empty_prices(monkeypatch):
+    monkeypatch.setattr(live, "get_prices", lambda *args, **kwargs: pd.Series(dtype=float))
+
+    with pytest.raises(ValueError, match="no price data"):
+        live.todays_signal("SPY")
 
 
 def test_main_prints_todays_signal_for_ticker(monkeypatch, capsys):

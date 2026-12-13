@@ -10,6 +10,8 @@ from tradebot.strategy import moving_average_signals
 def todays_signal(ticker):
     start = date.today() - timedelta(days=120)
     prices = get_prices(ticker, start, date.today(), use_cache=False)
+    if prices.empty:
+        raise ValueError(f"no price data returned for {ticker}")
     signals = moving_average_signals(prices, 20, 50)
     return signals.iloc[-1]
 
