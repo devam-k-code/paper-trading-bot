@@ -15,6 +15,8 @@ def sharpe_ratio(equity):
     daily_returns = equity.pct_change()
     mean = daily_returns.mean()
     standard_deviation = daily_returns.std()
+    if standard_deviation == 0:
+        return 0.0
     daily_sharpe_ratio = mean / standard_deviation
     yearly_number = daily_sharpe_ratio * math.sqrt(252)
     return yearly_number
