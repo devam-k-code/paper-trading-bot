@@ -1,5 +1,5 @@
 import pandas as pd
-from tradebot.strategy import moving_average_signals, momentum_signals, rsi_signals
+from tradebot.strategy import moving_average_signals, momentum_signals, rsi, rsi_signals
 
 def test_signals():
     prices = pd.Series([1, 2, 3, 4 ,5])
@@ -23,3 +23,15 @@ def test_rsi_signals_falling_prices_stay_in_cash():
     prices = pd.Series([6, 5, 4, 3, 2, 1], dtype=float)
     signals = rsi_signals(prices, period=3)
     assert signals.tolist() == [0, 0, 0, 0, 0, 0]
+
+
+def test_rsi_values_rising_prices_are_100():
+    prices = pd.Series([1, 2, 3, 4, 5, 6], dtype=float)
+    values = rsi(prices, period=3)
+    assert values.iloc[-1] == 100.0
+
+
+def test_rsi_values_falling_prices_are_0():
+    prices = pd.Series([6, 5, 4, 3, 2, 1], dtype=float)
+    values = rsi(prices, period=3)
+    assert values.iloc[-1] == 0.0

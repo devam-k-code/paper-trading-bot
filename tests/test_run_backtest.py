@@ -1,3 +1,4 @@
+import pandas as pd
 import pytest
 
 import run_backtest
@@ -55,3 +56,14 @@ def test_parse_args_out_override():
     args = run_backtest.parse_args(["--out", "results/aapl.png"])
 
     assert args.out == "results/aapl.png"
+
+
+def test_main_prints_rsi_and_saves_plot(monkeypatch, capsys, tmp_path):
+    prices = pd.Series(range(1, 101), dtype=float)
+    monkeypatch.setattr(run_backtest, "get_prices", lambda ticker, start, end: prices)
+    out = tmp_path / "backtest.png"
+
+    run_backtest.main(["--out", str(out)])
+
+    assert "RSI (14)  last: 100.00" in capsys.readouterr().out
+    assert out.exists()

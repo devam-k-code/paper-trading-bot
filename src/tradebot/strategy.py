@@ -15,12 +15,16 @@ def momentum_signals(prices, lookback):
     return signals
 
 
-def rsi_signals(prices, period):
-    """Hold (1) when the RSI is above 50, otherwise stay in cash (0)."""
+def rsi(prices, period):
+    """Relative strength index (0-100) over a rolling window."""
     changes = prices.diff()
     avg_gain = changes.clip(lower=0).rolling(period).mean()
     avg_loss = (-changes.clip(upper=0)).rolling(period).mean()
 
     rs = avg_gain / avg_loss
-    rsi = 100 - 100 / (1 + rs)
-    return (rsi > 50).astype(int)
+    return 100 - 100 / (1 + rs)
+
+
+def rsi_signals(prices, period):
+    """Hold (1) when the RSI is above 50, otherwise stay in cash (0)."""
+    return (rsi(prices, period) > 50).astype(int)

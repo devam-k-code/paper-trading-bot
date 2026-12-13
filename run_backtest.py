@@ -4,7 +4,7 @@ from datetime import date
 import matplotlib.pyplot as plt
 
 from tradebot.data import get_prices
-from tradebot.strategy import moving_average_signals, momentum_signals
+from tradebot.strategy import moving_average_signals, momentum_signals, rsi
 from tradebot.backtest import backtest
 from tradebot.metrics import total_return, max_drawdown, sharpe_ratio
 
@@ -34,18 +34,25 @@ def main(argv=None):
     momentum_equity = backtest(prices, momentum, cost=args.cost)
 
     buy_hold = prices / prices.iloc[0]
+    rsi_values = rsi(prices, 14)
 
     print(f"MA crossover  return: {total_return(equity):.2f}  drawdown: {max_drawdown(equity):.2f}  sharpe: {sharpe_ratio(equity):.2f}")
     print(f"Buy and Hold  return: {total_return(buy_hold):.2f}  drawdown: {max_drawdown(buy_hold):.2f}  sharpe: {sharpe_ratio(buy_hold):.2f}")
     print(f"Momentum  return: {total_return(momentum_equity):.2f}  drawdown: {max_drawdown(momentum_equity):.2f}  sharpe: {sharpe_ratio(momentum_equity):.2f}")
+    print(f"RSI (14)  last: {rsi_values.iloc[-1]:.2f}")
 
-    plt.plot(equity, label="MA crossover (20/50)")
-    plt.plot(buy_hold, label="Buy and hold")
-    plt.plot(momentum_equity, label="Momentum (60)")
-    plt.legend()
-    plt.title(f"{args.ticker} {args.start} to {args.end}: growth of $1")
-    plt.ylabel("Value of $1")
-    plt.savefig(args.out)
+    fig, (ax, ax_rsi) = plt.subplots(2, 1, sharex=True, height_ratios=[3, 1])
+    ax.plot(equity, label="MA crossover (20/50)")
+    ax.plot(buy_hold, label="Buy and hold")
+    ax.plot(momentum_equity, label="Momentum (60)")
+    ax.legend()
+    ax.set_title(f"{args.ticker} {args.start} to {args.end}: growth of $1")
+    ax.set_ylabel("Value of $1")
+    ax_rsi.plot(rsi_values, color="gray", label="RSI (14)")
+    ax_rsi.axhline(50, color="gray", linestyle="--", linewidth=0.8)
+    ax_rsi.set_ylabel("RSI")
+    ax_rsi.set_ylim(0, 100)
+    fig.savefig(args.out)
 
 
 if __name__ == "__main__":
