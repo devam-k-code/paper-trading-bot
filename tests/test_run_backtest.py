@@ -65,5 +65,7 @@ def test_main_prints_rsi_and_saves_plot(monkeypatch, capsys, tmp_path):
 
     run_backtest.main(["--out", str(out)])
 
-    assert "RSI (14)  last: 100.00" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "RSI (14)  last: 100.00" in output
+    assert any(line.startswith("RSI signals (14)  return:") for line in output.splitlines())
     assert out.exists()
