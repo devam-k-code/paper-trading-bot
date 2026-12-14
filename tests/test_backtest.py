@@ -8,6 +8,12 @@ def test_no_look_ahead():
     equity = backtest(prices, signals)
     assert equity.iloc[-1] == 1.0
 
+def test_all_zero_signal_is_flat_and_charges_no_fee():
+    prices = pd.Series([100, 105, 95, 110, 120])
+    signals = pd.Series([0, 0, 0, 0, 0])
+    equity = backtest(prices, signals, cost=0.01)
+    assert (equity == 1.0).all()
+
 def test_round_trip_cost():
     prices = pd.Series([100, 100, 110, 110, 110])
     signals = pd.Series([0, 1, 1, 0, 0])
