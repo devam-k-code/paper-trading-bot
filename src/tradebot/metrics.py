@@ -5,6 +5,12 @@ def total_return(equity):
     return equity.iloc[-1] / equity.iloc[0] - 1
 
 
+def annualized_return(equity):
+    steps = len(equity) - 1
+    years = steps / 252
+    return (equity.iloc[-1] / equity.iloc[0]) ** (1 / years) - 1
+
+
 def max_drawdown(equity):
     peak = equity.cummax()
     drawdown = equity / peak -1 
