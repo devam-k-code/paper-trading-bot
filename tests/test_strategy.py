@@ -13,6 +13,12 @@ def test_momentum_signals():
     assert signals.tolist() == [0, 0, 1, 1, 1]
 
 
+def test_momentum_signals_warm_up_never_buys():
+    prices = pd.Series(range(1, 101), dtype=float)
+    signals = momentum_signals(prices, 60)
+    assert signals.iloc[:60].tolist() == [0] * 60
+
+
 def test_rsi_signals_rising_prices_hold():
     prices = pd.Series([1, 2, 3, 4, 5, 6], dtype=float)
     signals = rsi_signals(prices, period=3)
