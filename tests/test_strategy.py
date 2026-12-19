@@ -41,3 +41,10 @@ def test_rsi_values_falling_prices_are_0():
     prices = pd.Series([6, 5, 4, 3, 2, 1], dtype=float)
     values = rsi(prices, period=3)
     assert values.iloc[-1] == 0.0
+
+
+def test_rsi_warm_up_is_nan():
+    prices = pd.Series(range(1, 31), dtype=float)
+    values = rsi(prices, 14)
+    assert values.iloc[:14].isna().all()
+    assert values.iloc[14:].notna().all()
