@@ -31,6 +31,12 @@ def test_rsi_signals_falling_prices_stay_in_cash():
     assert signals.tolist() == [0, 0, 0, 0, 0, 0]
 
 
+def test_rsi_signals_warm_up_never_buys():
+    prices = pd.Series(range(1, 31), dtype=float)
+    signals = rsi_signals(prices, 14)
+    assert signals.iloc[:14].tolist() == [0] * 14
+
+
 def test_rsi_values_rising_prices_are_100():
     prices = pd.Series([1, 2, 3, 4, 5, 6], dtype=float)
     values = rsi(prices, period=3)
