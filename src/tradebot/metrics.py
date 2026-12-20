@@ -6,6 +6,8 @@ def total_return(equity):
 
 
 def annualized_return(equity):
+    if len(equity) < 2:
+        raise ValueError("annualized_return needs at least two equity points")
     steps = len(equity) - 1
     years = steps / 252
     return (equity.iloc[-1] / equity.iloc[0]) ** (1 / years) - 1
