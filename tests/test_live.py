@@ -47,3 +47,18 @@ def test_main_prints_todays_signal_for_ticker(monkeypatch, capsys):
 
     assert calls == ["SPY"]
     assert capsys.readouterr().out == "1\n"
+
+
+def test_main_exits_1_with_error_when_no_price_data(monkeypatch, capsys):
+    def fake_todays_signal(ticker):
+        raise ValueError(f"no price data returned for {ticker}")
+
+    monkeypatch.setattr(live, "todays_signal", fake_todays_signal)
+
+    with pytest.raises(SystemExit) as exc:
+        live.main(["--ticker", "SPY"])
+
+    captured = capsys.readouterr()
+    assert exc.value.code == 1
+    assert captured.out == ""
+    assert "error: no price data returned for SPY" in captured.err

@@ -1,6 +1,7 @@
 """Runs the bot live separate from the backtesting code."""
 
 import argparse
+import sys
 from datetime import date, timedelta
 
 from tradebot.data import get_prices
@@ -20,7 +21,12 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Print today's MA crossover signal for one ticker")
     parser.add_argument("--ticker", default="AAPL")
     args = parser.parse_args(argv)
-    print(todays_signal(args.ticker))
+    try:
+        signal = todays_signal(args.ticker)
+    except ValueError as err:
+        print(f"error: {err}", file=sys.stderr)
+        sys.exit(1)
+    print(signal)
 
 
 if __name__ == "__main__":
