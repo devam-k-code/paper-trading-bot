@@ -1,10 +1,19 @@
 import pandas as pd
+import pytest
 from tradebot.strategy import moving_average_signals, momentum_signals, rsi, rsi_signals
 
 def test_signals():
     prices = pd.Series([1, 2, 3, 4 ,5])
     signals = moving_average_signals(prices, short=2, long=3)
     assert signals.tolist() == [0, 0, 1, 1, 1]
+
+
+def test_moving_average_signals_rejects_short_not_below_long():
+    prices = pd.Series([1, 2, 3, 4, 5], dtype=float)
+    with pytest.raises(ValueError):
+        moving_average_signals(prices, short=3, long=3)
+    with pytest.raises(ValueError):
+        moving_average_signals(prices, short=4, long=2)
 
 
 def test_momentum_signals():

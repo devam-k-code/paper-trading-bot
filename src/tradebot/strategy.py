@@ -2,6 +2,8 @@
 
 
 def moving_average_signals(prices, short, long):
+    if short >= long:
+        raise ValueError(f"short window ({short}) must be less than long window ({long})")
     short_avg = prices.rolling(short).mean()
     long_avg = prices.rolling(long).mean()
 
