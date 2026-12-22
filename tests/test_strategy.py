@@ -63,3 +63,12 @@ def test_rsi_warm_up_is_nan():
     values = rsi(prices, 14)
     assert values.iloc[:14].isna().all()
     assert values.iloc[14:].notna().all()
+
+
+def test_rsi_matches_hand_computed_values_on_mixed_series():
+    # changes: NaN, +1, -1, +1
+    # period 2 avg gain / avg loss: idx2 = 0.5 / 0.5, idx3 = 0.5 / 0.5 -> RSI 50
+    prices = pd.Series([1, 2, 1, 2], dtype=float)
+    values = rsi(prices, 2)
+    assert values.iloc[:2].isna().all()
+    assert values.iloc[2:].tolist() == pytest.approx([50.0, 50.0])
