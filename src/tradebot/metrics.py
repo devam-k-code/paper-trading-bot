@@ -2,6 +2,8 @@
 import math
 
 def total_return(equity):
+    if len(equity) < 2:
+        raise ValueError("total_return needs at least two equity points")
     return equity.iloc[-1] / equity.iloc[0] - 1
 
 

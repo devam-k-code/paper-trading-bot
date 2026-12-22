@@ -33,3 +33,8 @@ def test_annualized_return_doubling_over_one_year_is_one():
 def test_annualized_return_raises_on_fewer_than_two_points(values):
     with pytest.raises(ValueError):
         annualized_return(pd.Series(values, dtype=float))
+
+@pytest.mark.parametrize("values", [[], [1.0]])
+def test_total_return_raises_on_fewer_than_two_points(values):
+    with pytest.raises(ValueError):
+        total_return(pd.Series(values, dtype=float))
