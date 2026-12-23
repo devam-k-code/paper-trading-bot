@@ -16,6 +16,12 @@ def test_moving_average_signals_rejects_short_not_below_long():
         moving_average_signals(prices, short=4, long=2)
 
 
+def test_moving_average_signals_warm_up_never_buys():
+    prices = pd.Series(range(1, 101), dtype=float)
+    signals = moving_average_signals(prices, 20, 50)
+    assert signals.iloc[:49].tolist() == [0] * 49
+
+
 def test_momentum_signals():
     prices = pd.Series([1, 2, 3, 4, 5])
     signals = momentum_signals(prices, lookback=2)
