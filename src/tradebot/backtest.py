@@ -9,3 +9,7 @@ def backtest(prices, signals, cost=0.0):
     strategy_returns = strategy_returns.fillna(0)
     equity = (1 + strategy_returns).cumprod()
     return equity
+
+def count_trades(signals):
+    """Number of times the signal changes value."""
+    return int((signals.diff().fillna(0) != 0).sum())

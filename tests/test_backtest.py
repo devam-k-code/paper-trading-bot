@@ -1,6 +1,6 @@
 import pandas as pd
 import pytest
-from tradebot.backtest import backtest
+from tradebot.backtest import backtest, count_trades
 
 def test_no_look_ahead():
     prices = pd.Series([100, 100, 110])
@@ -23,3 +23,7 @@ def test_round_trip_cost():
     expected = (1 + 0.1 - cost) * (1 - cost)
     assert equity.iloc[-1] == pytest.approx(expected)
     assert equity.iloc[-1] < backtest(prices, signals).iloc[-1]
+
+def test_count_trades_counts_position_changes():
+    signals = pd.Series([0, 1, 1, 0])
+    assert count_trades(signals) == 2
