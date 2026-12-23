@@ -13,6 +13,10 @@ def test_max_drawdown():
     output = max_drawdown(equity)
     assert output == -0.3125
 
+def test_max_drawdown_rising_equity_is_zero():
+    equity = pd.Series([1.0, 1.1, 1.2, 1.3, 1.4])
+    assert max_drawdown(equity) == 0.0
+
 def test_sharpe_ratio():
     equity = pd.Series([1.0, 0.9, 0.95, 0.8, 0.7])
     outcome = sharpe_ratio(equity)
