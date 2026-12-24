@@ -69,3 +69,19 @@ def test_main_prints_rsi_and_saves_plot(monkeypatch, capsys, tmp_path):
     assert "RSI (14)  last: 100.00" in output
     assert any(line.startswith("RSI signals (14)  return:") for line in output.splitlines())
     assert out.exists()
+
+
+def test_main_passes_cost_to_backtest(monkeypatch, tmp_path):
+    prices = pd.Series(range(1, 101), dtype=float)
+    monkeypatch.setattr(run_backtest, "get_prices", lambda ticker, start, end: prices)
+    costs = []
+
+    def fake_backtest(prices, signals, cost=0.0):
+        costs.append(cost)
+        return prices
+
+    monkeypatch.setattr(run_backtest, "backtest", fake_backtest)
+
+    run_backtest.main(["--cost", "0.005", "--out", str(tmp_path / "backtest.png")])
+
+    assert costs == [0.005, 0.005, 0.005]
