@@ -46,6 +46,32 @@ def test_parse_args_cost_override():
     assert args.cost == 0.001
 
 
+def test_parse_args_rejects_short_not_less_than_long(capsys):
+    with pytest.raises(SystemExit):
+        run_backtest.parse_args(["--short", "50", "--long", "20"])
+
+    assert "--short must be less than --long" in capsys.readouterr().err
+
+
+def test_parse_args_rejects_short_equal_to_long():
+    with pytest.raises(SystemExit):
+        run_backtest.parse_args(["--short", "30", "--long", "30"])
+
+
+def test_parse_args_ma_defaults():
+    args = run_backtest.parse_args([])
+
+    assert args.short == 20
+    assert args.long == 50
+
+
+def test_parse_args_ma_overrides():
+    args = run_backtest.parse_args(["--short", "10", "--long", "100"])
+
+    assert args.short == 10
+    assert args.long == 100
+
+
 def test_parse_args_out_defaults():
     args = run_backtest.parse_args([])
 

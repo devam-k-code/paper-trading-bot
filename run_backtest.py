@@ -16,11 +16,15 @@ def parse_args(argv=None):
     parser.add_argument("--end", default="2026-01-01")
     parser.add_argument("--cost", type=float, default=0.0)
     parser.add_argument("--out", default="backtest.png")
+    parser.add_argument("--short", type=int, default=20)
+    parser.add_argument("--long", type=int, default=50)
     args = parser.parse_args(argv)
     if date.fromisoformat(args.start) >= date.fromisoformat(args.end):
         parser.error("--start must be before --end")
     if args.cost < 0:
         parser.error("--cost must not be negative")
+    if args.short >= args.long:
+        parser.error("--short must be less than --long")
     return args
 
 
@@ -28,7 +32,7 @@ def main(argv=None):
     args = parse_args(argv)
 
     prices = get_prices(args.ticker, args.start, args.end)
-    signals = moving_average_signals(prices, 20, 50)
+    signals = moving_average_signals(prices, args.short, args.long)
     equity = backtest(prices, signals, cost=args.cost)
     momentum = momentum_signals(prices, 60)
     momentum_equity = backtest(prices, momentum, cost=args.cost)
@@ -44,7 +48,7 @@ def main(argv=None):
     print(f"RSI (14)  last: {rsi_values.iloc[-1]:.2f}")
 
     fig, (ax, ax_rsi) = plt.subplots(2, 1, sharex=True, height_ratios=[3, 1])
-    ax.plot(equity, label="MA crossover (20/50)")
+    ax.plot(equity, label=f"MA crossover ({args.short}/{args.long})")
     ax.plot(buy_hold, label="Buy and hold")
     ax.plot(momentum_equity, label="Momentum (60)")
     ax.plot(rsi_equity, label="RSI signals (14)")
