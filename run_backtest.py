@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 
 from tradebot.data import get_prices
 from tradebot.strategy import moving_average_signals, momentum_signals, rsi, rsi_signals
-from tradebot.backtest import backtest
+from tradebot.backtest import backtest, count_trades
 from tradebot.metrics import total_return, max_drawdown, sharpe_ratio
 
 
@@ -36,15 +36,16 @@ def main(argv=None):
     equity = backtest(prices, signals, cost=args.cost)
     momentum = momentum_signals(prices, 60)
     momentum_equity = backtest(prices, momentum, cost=args.cost)
-    rsi_equity = backtest(prices, rsi_signals(prices, 14), cost=args.cost)
+    rsi_sig = rsi_signals(prices, 14)
+    rsi_equity = backtest(prices, rsi_sig, cost=args.cost)
 
     buy_hold = prices / prices.iloc[0]
     rsi_values = rsi(prices, 14)
 
-    print(f"MA crossover  return: {total_return(equity):.2f}  drawdown: {max_drawdown(equity):.2f}  sharpe: {sharpe_ratio(equity):.2f}")
+    print(f"MA crossover  return: {total_return(equity):.2f}  drawdown: {max_drawdown(equity):.2f}  sharpe: {sharpe_ratio(equity):.2f}  trades: {count_trades(signals)}")
     print(f"Buy and Hold  return: {total_return(buy_hold):.2f}  drawdown: {max_drawdown(buy_hold):.2f}  sharpe: {sharpe_ratio(buy_hold):.2f}")
-    print(f"Momentum  return: {total_return(momentum_equity):.2f}  drawdown: {max_drawdown(momentum_equity):.2f}  sharpe: {sharpe_ratio(momentum_equity):.2f}")
-    print(f"RSI signals (14)  return: {total_return(rsi_equity):.2f}  drawdown: {max_drawdown(rsi_equity):.2f}  sharpe: {sharpe_ratio(rsi_equity):.2f}")
+    print(f"Momentum  return: {total_return(momentum_equity):.2f}  drawdown: {max_drawdown(momentum_equity):.2f}  sharpe: {sharpe_ratio(momentum_equity):.2f}  trades: {count_trades(momentum)}")
+    print(f"RSI signals (14)  return: {total_return(rsi_equity):.2f}  drawdown: {max_drawdown(rsi_equity):.2f}  sharpe: {sharpe_ratio(rsi_equity):.2f}  trades: {count_trades(rsi_sig)}")
     print(f"RSI (14)  last: {rsi_values.iloc[-1]:.2f}")
 
     fig, (ax, ax_rsi) = plt.subplots(2, 1, sharex=True, height_ratios=[3, 1])

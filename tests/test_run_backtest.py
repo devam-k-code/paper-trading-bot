@@ -111,3 +111,19 @@ def test_main_passes_cost_to_backtest(monkeypatch, tmp_path):
     run_backtest.main(["--cost", "0.005", "--out", str(tmp_path / "backtest.png")])
 
     assert costs == [0.005, 0.005, 0.005]
+
+
+def test_main_prints_trade_count_for_each_signal_strategy(monkeypatch, capsys, tmp_path):
+    prices = pd.Series(range(1, 101), dtype=float)
+    monkeypatch.setattr(run_backtest, "get_prices", lambda ticker, start, end: prices)
+
+    run_backtest.main(["--out", str(tmp_path / "backtest.png")])
+
+    lines = capsys.readouterr().out.splitlines()
+    strategy_lines = [line for line in lines if "trades:" in line]
+    assert len(strategy_lines) == 3
+    assert strategy_lines[0].startswith("MA crossover")
+    assert strategy_lines[1].startswith("Momentum")
+    assert strategy_lines[2].startswith("RSI signals (14)")
+    # a steadily rising series flips each strategy into the market exactly once
+    assert all(line.endswith("trades: 1") for line in strategy_lines)
